@@ -7,6 +7,31 @@ network and laboratories, projects, research, careers and project enquiries.
 - **On your own computer:** runs in Docker with one command (below).
 - **What is still needed before launch:** [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md).
 
+## Desktop icon "MBM Website" (recommended)
+
+One command installs everything for your user (no sudo):
+
+```bash
+cd ~/mbm-technologies-website && bash scripts/desktop/install.sh
+```
+
+- Builds and starts the website in Docker on <http://localhost:3800> (only this
+  computer can open it). Docker starts it again after every restart.
+- Puts an **MBM Website** icon in the apps menu and on the desktop. A click
+  starts the website if it is stopped and opens it in the browser.
+- Right-click the icon: **Update MBM Website** (takes the newest version from
+  GitHub and rebuilds) and **Check for updates now**.
+- Every hour it checks GitHub. When a newer version exists, a pop-up appears
+  and the icon is renamed **MBM Website · update ready** until you update.
+
+Remove it again (the folder and saved form submissions are kept):
+
+```bash
+cd ~/mbm-technologies-website && bash scripts/desktop/uninstall.sh
+```
+
+What it did is written to `~/.local/state/mbm-website/desktop.log`.
+
 ## Run it on your computer (Docker)
 
 Requirements: Docker Engine 24+ with Docker Compose v2.
@@ -19,7 +44,7 @@ cd ~/mbm-technologies-website && cp -n .env.example .env
 cd ~/mbm-technologies-website && docker compose up --build -d
 ```
 
-Open <http://localhost:3000>.
+Open <http://localhost:3800>.
 
 Check it is running, or watch the log (press `Ctrl+C` to stop watching):
 
@@ -53,7 +78,7 @@ Everything is explained inside [.env.example](.env.example). The most useful:
 
 | Setting | What it does |
 | --- | --- |
-| `MBM_WEB_PORT` | Port on your computer (default 3000). |
+| `MBM_WEB_PORT` | Port on your computer (default 3800). |
 | `VITE_SHOW_LOCAL_PORTALS` | `true` shows buttons to the MBM DEX (127.0.0.1:3031) and the CALIBRE website (127.0.0.1:3900) running on the same computer. Always `false` on the public site. |
 | `VITE_CALIBRE_WEBSITE_URL` | Public CALIBRE website address, once it has a domain. |
 | `VITE_COMPANY_*`, `VITE_CONTACT_EMAIL` | Company details shown in the footer, contact page and privacy notice. |
@@ -63,7 +88,7 @@ Everything is explained inside [.env.example](.env.example). The most useful:
 
 ## Reading form submissions
 
-Set `ADMIN_PASSWORD` in `.env`, rebuild, then open <http://localhost:3000/admin>.
+Set `ADMIN_PASSWORD` in `.env`, rebuild, then open <http://localhost:3800/admin>.
 The browser asks for a user name (type anything, e.g. `admin`) and the password.
 You can filter, change the status (new → reviewed → contacted → archived),
 delete a submission (for privacy requests) and download everything as CSV.

@@ -24,7 +24,7 @@ services:
     restart: unless-stopped
     stop_grace_period: 30s
     ports:
-      - "${MBM_BIND_ADDRESS:-127.0.0.1}:${MBM_WEB_PORT:-3000}:3000"
+      - "${MBM_BIND_ADDRESS:-127.0.0.1}:${MBM_WEB_PORT:-3800}:3000"
     environment:
       NODE_ENV: production
       PORT: "3000"
