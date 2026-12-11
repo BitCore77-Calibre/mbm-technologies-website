@@ -22,20 +22,26 @@ export const siteConfig = {
   siteUrl: cleanUrl(env.VITE_SITE_URL) || "https://mbm-technologies.com",
 
   /**
-   * When true, buttons to services running on the same computer
-   * (Calibre Exchange on :3001, Calibre Swap on :3030) are shown.
-   * Keep this false for the public website.
+   * When true, buttons to services running on the same computer are shown:
+   * the MBM DEX exchange screen (127.0.0.1:3031) and the CALIBRE website
+   * (127.0.0.1:3900). Keep this false for the public website.
    */
   showLocalPortals: clean(env.VITE_SHOW_LOCAL_PORTALS) === "true",
 
-  /** Public addresses of sister sites. Empty = not launched yet (button hidden). */
+  /**
+   * Public addresses of sister sites. Empty = not public yet (button hidden).
+   * CALIBRE's domain will be calibreprotocol.com and MBM DEX will later be
+   * https://dex.calibreprotocol.com, but both are private for now, so these
+   * stay empty until the owner opens them.
+   */
   calibreWebsiteUrl: cleanUrl(env.VITE_CALIBRE_WEBSITE_URL),
+  /** Public address of the MBM DEX exchange. */
   calibreExchangeUrl: cleanUrl(env.VITE_CALIBRE_EXCHANGE_URL),
   calibreSwapUrl: cleanUrl(env.VITE_CALIBRE_SWAP_URL),
 
   /** Local development addresses (only used when showLocalPortals is true). */
-  localExchangeUrl: cleanUrl(env.VITE_LOCAL_EXCHANGE_URL) || "http://localhost:3001",
-  localSwapUrl: cleanUrl(env.VITE_LOCAL_SWAP_URL) || "http://localhost:3030",
+  localExchangeUrl: cleanUrl(env.VITE_LOCAL_EXCHANGE_URL) || "http://127.0.0.1:3031",
+  localCalibreWebsiteUrl: "http://127.0.0.1:3900",
 
   /** Cloudflare Turnstile site key (public). Empty = spam check widget not shown. */
   turnstileSiteKey: clean(env.VITE_TURNSTILE_SITE_KEY),
