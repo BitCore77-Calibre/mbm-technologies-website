@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import { SiteFooter } from "../components/site-footer";
 import { SiteHeader } from "../components/site-header";
 import { absoluteUrl, company, siteConfig } from "../lib/site-config";
+import "./fonts.css";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Geist fonts are self-hosted (app/fonts.css, public/fonts); these classes set
+// --font-geist-sans and --font-geist-mono, as next/font did before.
+const geistSans = { variable: "font-geist-sans" };
+const geistMono = { variable: "font-geist-mono" };
 
 const description =
   "Global cybersecurity, blockchain, artificial intelligence, DeFi and cryptography engineering for high-assurance digital systems.";
