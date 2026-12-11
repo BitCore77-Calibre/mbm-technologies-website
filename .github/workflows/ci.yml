@@ -27,9 +27,8 @@ jobs:
       - run: npm ci
       - name: Lint
         run: npm run lint
-      - name: Type check (report only for now)
+      - name: Type check
         run: npm run typecheck
-        continue-on-error: true
       - name: Build and run tests (public settings, no localhost links)
         run: bash scripts/ci-report.sh npm test
         env:
