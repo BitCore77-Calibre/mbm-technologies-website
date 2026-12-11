@@ -2,7 +2,12 @@
 import type { Env, ExecutionContext } from "./env";
 import { isSameOriginPost, sha256Hex } from "./security";
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/**
+ * Practical address check (international domains allowed). Characters that
+ * could change a mailto: link in the inbox, such as "?" adding a cc/bcc,
+ * are not accepted.
+ */
+const emailPattern = /^[^\s@<>()[\]\\,;:"?&]+@[^\s@<>()[\]\\,;:"?&/#%=]+\.[^\s@<>()[\]\\,;:"?&/#%=]+$/;
 const fieldLimits: Record<string, number> = {
   name: 100,
   email: 160,
@@ -79,6 +84,35 @@ function cleanUrlField(payload: Record<string, unknown>, key: string) {
   }
 }
 
+/**
+ * Reads the request body as text, giving up once it passes `limit` bytes.
+ * Content-Length alone is not enough: chunked uploads do not send it.
+ * Returns null when the body is too large.
+ */
+async function readTextWithLimit(request: Request, limit: number): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 function json(body: unknown, status: number, extraHeaders: Record<string, string> = {}) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store", ...extraHeaders } });
 }
@@ -151,9 +185,19 @@ export async function handleRegistration(request: Request, env: Env, ctx: Execut
     return json({ error: "Your submission is too large." }, 413);
   }
 
+  let text: string | null;
+  try {
+    text = await readTextWithLimit(request, MAX_BODY_BYTES);
+  } catch {
+    return json({ error: "We could not read your submission. Please try again." }, 400);
+  }
+  if (text === null) {
+    return json({ error: "Your submission is too large." }, 413);
+  }
+
   let payload: Record<string, unknown>;
   try {
-    const parsed: unknown = JSON.parse(await request.text());
+    const parsed: unknown = JSON.parse(text);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not an object");
     payload = parsed as Record<string, unknown>;
   } catch {
@@ -162,14 +206,15 @@ export async function handleRegistration(request: Request, env: Env, ctx: Execut
 
   const type = payload.type === "talent" ? "talent" : payload.type === "project" ? "project" : null;
   const name = cleanField(payload, "name");
-  const email = cleanField(payload, "email").toLowerCase();
+  // Not cleanField: cutting a long address short could store a different, wrong address.
+  const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
   const message = cleanField(payload, "message");
 
   // Honeypot: bots fill the hidden "website" field. Pretend success, store nothing.
   if (typeof payload.website === "string" && payload.website.trim()) {
     return json({ message: "Thank you. Your submission has been received." }, 201);
   }
-  if (!type || !name || !emailPattern.test(email) || !message || payload.consent !== "yes") {
+  if (!type || !name || email.length > fieldLimits.email || !emailPattern.test(email) || !message || payload.consent !== "yes") {
     return json({ error: "Please complete all required fields and confirm consent." }, 400);
   }
 

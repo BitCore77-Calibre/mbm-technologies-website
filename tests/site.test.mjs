@@ -199,3 +199,89 @@ test("admin inbox is off without a password and protected with one", async () =>
   assert.equal(csv.status, 200);
   assert.match(csv.headers.get("content-type") ?? "", /text\/csv/);
 });
+
+test("pages load fonts and icons from the site itself", async () => {
+  const worker = await loadWorker();
+  const response = await worker.fetch(new Request("https://mbm.test/company"), { ASSETS: assets }, makeCtx());
+  const html = await response.text();
+  assert.doesNotMatch(html, /\/workspace\//, "no build-machine paths in the page");
+  assert.doesNotMatch(html, /fonts\.(googleapis|gstatic)\.com/, "fonts must not come from Google");
+  const icons = [...html.matchAll(/<link[^>]+rel="(?:shortcut icon|icon|apple-touch-icon)"[^>]*>/g)].map(match => match[0]);
+  assert.ok(icons.length >= 2, "favicon and Apple touch icon links present");
+  for (const tag of icons) {
+    const href = /href="([^"]+)"/.exec(tag)?.[1] ?? "";
+    assert.match(href, /^\/[^/]/, `icon must be a same-origin path: ${tag}`);
+  }
+  assert.match(html, /<link rel="canonical" href="https?:\/\/[^"]+\/company"/, "canonical stays absolute");
+});
+
+test("every font file named in the built CSS is part of the build", async () => {
+  const { readdir, readFile, access } = await import("node:fs/promises");
+  const cssDir = new URL("../dist/client/_next/static/css/", import.meta.url);
+  const css = (await Promise.all((await readdir(cssDir)).filter(name => name.endsWith(".css")).map(name => readFile(new URL(name, cssDir), "utf8")))).join("\n");
+  assert.match(css, /font-family:\s*"?Geist"?[;,}]/, "Geist @font-face present");
+  assert.match(css, /font-family:\s*"?Geist Mono"?[;,}]/, "Geist Mono @font-face present");
+  assert.match(css, /--font-geist-sans:/);
+  assert.match(css, /--font-geist-mono:/);
+  const urls = [...css.matchAll(/url\(\s*"?(\/fonts\/[^")]+)"?\s*\)/g)].map(match => match[1]);
+  assert.ok(urls.length >= 10, "font files referenced");
+  for (const url of urls) await access(new URL(`../dist/client${url}`, import.meta.url));
+});
+
+test("oversized submissions are refused even without Content-Length", async () => {
+  const worker = await loadWorker();
+  const db = makeDb();
+  const body = new TextEncoder().encode(JSON.stringify({ ...validProject, message: "x".repeat(200 * 1024) }));
+  const stream = new ReadableStream({ start(controller) { controller.enqueue(body); controller.close(); } });
+  const request = new Request("https://mbm.test/api/registrations", { method: "POST", headers: { "content-type": "application/json" }, body: stream, duplex: "half" });
+  assert.equal(request.headers.get("content-length"), null);
+  const response = await worker.fetch(request, { ASSETS: assets, DB: db }, makeCtx());
+  assert.equal(response.status, 413);
+  assert.equal(db.statements.length, 0);
+});
+
+test("rejects email addresses that are too long or would change a mailto link", async () => {
+  const worker = await loadWorker();
+  for (const email of ["a?bcc=other@example.com", "person@example.com?cc=x", `${"a".repeat(170)}@example.com`, "person@localhost"]) {
+    const db = makeDb();
+    const response = await worker.fetch(registration({ ...validProject, email }), { ASSETS: assets, DB: db }, makeCtx());
+    assert.equal(response.status, 400, email);
+    assert.equal(db.statements.length, 0, email);
+  }
+  const ok = await worker.fetch(registration({ ...validProject, email: "jürgen@müller.de" }), { ASSETS: assets, DB: makeDb() }, makeCtx());
+  assert.equal(ok.status, 201, "international domains are accepted");
+});
+
+const adminPassword = "correct horse battery";
+const adminAuth = { authorization: `Basic ${btoa(`admin:${adminPassword}`)}` };
+
+test("admin inbox email links cannot add cc or bcc", async () => {
+  const worker = await loadWorker();
+  const env = { ASSETS: assets, DB: makeDb({ rows: [{ id: "1", type: "project", name: "Old row", email: "a?bcc=x@evil.example", message: "Hi", status: "new", created_at: "2026-10-29 10:00:00" }] }), ADMIN_PASSWORD: adminPassword };
+  const html = await (await worker.fetch(new Request("https://mbm.test/admin", { headers: adminAuth }), env, makeCtx())).text();
+  assert.match(html, /href="mailto:a%3Fbcc%3Dx@evil\.example"/);
+});
+
+test("admin form posts with an unreadable body get 400, not a crash", async () => {
+  const worker = await loadWorker();
+  const env = { ASSETS: assets, DB: makeDb(), ADMIN_PASSWORD: adminPassword };
+  const response = await worker.fetch(new Request("https://mbm.test/admin/status", { method: "POST", headers: { ...adminAuth, "content-type": "application/json" }, body: "{}" }), env, makeCtx());
+  assert.equal(response.status, 400);
+});
+
+test("unexpected failures return a plain 500 with security headers", async () => {
+  const worker = await loadWorker();
+  const brokenDb = { prepare() { throw new Error("database unavailable"); } };
+  const realError = console.error;
+  console.error = () => {};
+  let response;
+  try {
+    response = await worker.fetch(new Request("https://mbm.test/admin", { headers: adminAuth }), { ASSETS: assets, DB: brokenDb, ADMIN_PASSWORD: adminPassword }, makeCtx());
+  } finally {
+    console.error = realError;
+  }
+  assert.equal(response.status, 500);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  assert.doesNotMatch(await response.text(), /database unavailable/, "internal details are not shown");
+});

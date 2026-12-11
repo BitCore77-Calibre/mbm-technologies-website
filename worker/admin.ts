@@ -85,6 +85,11 @@ function csvCell(value: unknown) {
   return `"${text.replace(/"/g, '""')}"`;
 }
 
+/** mailto: link that can only ever address the stored email (no added cc, bcc, subject or body). */
+function mailtoHref(email: string) {
+  return `mailto:${encodeURIComponent(email).replace(/%40/g, "@")}`;
+}
+
 function link(value: string | null) {
   if (!value) return "";
   try {
@@ -105,7 +110,7 @@ function page(rows: Registration[], counts: Record<string, number>, filters: { t
       <header>
         <span class="tag">${row.type === "talent" ? "TALENT" : "PROJECT"}</span>
         <strong>${escapeHtml(row.name)}</strong>
-        <a href="mailto:${escapeHtml(row.email)}">${escapeHtml(row.email)}</a>
+        <a href="${escapeHtml(mailtoHref(row.email))}">${escapeHtml(row.email)}</a>
         <time>${escapeHtml(row.created_at)} UTC</time>
       </header>
       <dl>
@@ -183,7 +188,12 @@ export async function handleAdmin(request: Request, env: Env): Promise<Response>
 
   if (request.method === "POST") {
     if (!isSameOriginPost(request)) return new Response("Cross-site request blocked", { status: 403, headers: baseHeaders });
-    const form = await request.formData();
+    let form: FormData;
+    try {
+      form = await request.formData();
+    } catch {
+      return new Response("Bad request", { status: 400, headers: { "content-type": "text/plain; charset=utf-8", ...baseHeaders } });
+    }
     const id = String(form.get("id") ?? "");
     if (!id) return redirectBack(request);
 

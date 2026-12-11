@@ -32,9 +32,23 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   return handler.fetch(request, env, ctx);
 }
 
+/** Plain error page for failures outside the page renderer (database down, bad input we did not foresee). */
+function internalError(): Response {
+  return new Response("Something went wrong on our side. Please try again later.", {
+    status: 500,
+    headers: { "content-type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const response = await route(request, env, ctx);
+    let response: Response;
+    try {
+      response = await route(request, env, ctx);
+    } catch (error) {
+      console.error("request failed", request.method, new URL(request.url).pathname, error);
+      response = internalError();
+    }
     // Leave the Vite development server alone (hot reload needs websockets and eval).
     if (import.meta.env.DEV) return response;
     return withSecurityHeaders(response, request);
