@@ -4,14 +4,15 @@ import { company, siteConfig, siteHost } from "../lib/site-config";
 
 type FooterLink = { label: string; href: string };
 
+/** Outside websites. Local (127.0.0.1) links only appear when VITE_SHOW_LOCAL_PORTALS=true. */
 function portalLinks(): FooterLink[] {
   const links: FooterLink[] = [];
-  if (siteConfig.calibreWebsiteUrl) links.push({ label: "CALIBRE Network", href: siteConfig.calibreWebsiteUrl });
-  links.push({ label: "Cyprus Blockchain Association", href: "https://cyprusblockchainassociation.com.cy/" });
-  if (siteConfig.calibreExchangeUrl) links.push({ label: "Calibre Exchange", href: siteConfig.calibreExchangeUrl });
-  else if (siteConfig.showLocalPortals) links.push({ label: "Exchange · local dev", href: siteConfig.localExchangeUrl });
+  if (siteConfig.calibreWebsiteUrl) links.push({ label: "CALIBRE website", href: siteConfig.calibreWebsiteUrl });
+  if (siteConfig.showLocalPortals) links.push({ label: "CALIBRE website · local", href: siteConfig.localCalibreWebsiteUrl });
+  if (siteConfig.calibreExchangeUrl) links.push({ label: "MBM DEX", href: siteConfig.calibreExchangeUrl });
+  else if (siteConfig.showLocalPortals) links.push({ label: "MBM DEX · local", href: siteConfig.localExchangeUrl });
   if (siteConfig.calibreSwapUrl) links.push({ label: "Calibre Swap", href: siteConfig.calibreSwapUrl });
-  else if (siteConfig.showLocalPortals) links.push({ label: "Swap · local dev", href: siteConfig.localSwapUrl });
+  links.push({ label: "Cyprus Blockchain Association", href: "https://cyprusblockchainassociation.com.cy/" });
   return links;
 }
 

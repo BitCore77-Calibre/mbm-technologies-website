@@ -1,5 +1,17 @@
 import { siteConfig } from "./site-config";
 
+/**
+ * How this website describes MBM Technologies' relation to CALIBRE.
+ * Default wording, still to be confirmed by the owner: change it here and
+ * every page that mentions the relation follows.
+ */
+export const calibreCredit =
+  "CALIBRE is developed by the CALIBRE community; MBM Technologies is a founding engineering contributor.";
+
+/** The first mention of Sentinel in any text must carry this explanation. */
+export const sentinelFirstMention =
+  "Sentinel (CALIBRE's own post-quantum checking algorithm, built on ML-DSA-65 cryptography)";
+
 export type Project = {
   slug: string;
   name: string;
@@ -7,6 +19,8 @@ export type Project = {
   status: string;
   summary: string;
   description: string;
+  /** Further paragraphs shown after the description on the programme page. */
+  story?: string[];
   accent: "blue" | "red" | "green" | "violet" | "gold";
   capabilities: string[];
   principles: string[];
@@ -15,6 +29,12 @@ export type Project = {
   image?: string;
   imageAlt?: string;
   imageCaption?: string;
+  /** Show the official CALIBRE logo on the programme page. */
+  calibreLogo?: boolean;
+  /** Key facts grid on the programme page. */
+  facts?: Array<{ label: string; title: string; text: string }>;
+  /** Named parts of an ecosystem (names only, no status claims). */
+  components?: { title: string; intro: string; items: Array<{ name: string; role: string }> };
   destinations?: Array<{
     label: string;
     href: string;
@@ -32,6 +52,8 @@ export type EcosystemPortal = {
   accent: Project["accent"];
   signal: string;
   access: "mbm" | "public" | "local";
+  /** Show the official CALIBRE logo next to the title. */
+  calibreLogo?: boolean;
   links: Array<{
     label: string;
     href: string;
@@ -50,33 +72,39 @@ export type ProjectDetail = {
 type PortalLink = EcosystemPortal["links"][number];
 type Destination = NonNullable<Project["destinations"]>[number];
 
-/** Links to the CALIBRE public website, when it has a public address. */
-function calibreWebsiteLinks(): PortalLink[] {
-  return siteConfig.calibreWebsiteUrl
-    ? [{ label: "Visit the CALIBRE website", href: siteConfig.calibreWebsiteUrl, access: "public" }]
-    : [];
-}
-
 /**
- * Exchange and swap buttons. Public addresses are used once they exist;
- * localhost buttons appear only when VITE_SHOW_LOCAL_PORTALS=true
- * (Docker on your own computer), never on the public website.
+ * CALIBRE website buttons: the public address once it is set
+ * (VITE_CALIBRE_WEBSITE_URL; the domain will be calibreprotocol.com, private
+ * for now), plus the copy running on this computer (127.0.0.1:3900) when
+ * VITE_SHOW_LOCAL_PORTALS=true. Never a local link on the public website.
  */
-function exchangeLinks(): PortalLink[] {
+function calibreWebsiteLinks(): PortalLink[] {
   const links: PortalLink[] = [];
-  if (siteConfig.calibreExchangeUrl) links.push({ label: "Open Calibre Exchange", href: siteConfig.calibreExchangeUrl, access: "public" });
-  else if (siteConfig.showLocalPortals) links.push({ label: "Open Exchange · local", href: siteConfig.localExchangeUrl, access: "local" });
-  if (siteConfig.calibreSwapUrl) links.push({ label: "Open Calibre Swap", href: siteConfig.calibreSwapUrl, access: "public" });
-  else if (siteConfig.showLocalPortals) links.push({ label: "Open Swap · local", href: siteConfig.localSwapUrl, access: "local" });
+  if (siteConfig.calibreWebsiteUrl) links.push({ label: "Visit the CALIBRE website", href: siteConfig.calibreWebsiteUrl, access: "public" });
+  if (siteConfig.showLocalPortals) links.push({ label: "CALIBRE website · local", href: siteConfig.localCalibreWebsiteUrl, access: "local" });
   return links;
 }
 
-function exchangeDestinations(): Destination[] {
-  return exchangeLinks().map((link): Destination => ({
+/**
+ * MBM DEX exchange buttons. The public address is used once it exists
+ * (VITE_CALIBRE_EXCHANGE_URL; later https://dex.calibreprotocol.com);
+ * otherwise the local exchange screen (127.0.0.1:3031) appears only when
+ * VITE_SHOW_LOCAL_PORTALS=true (your own computer), never on the public website.
+ */
+function exchangeLinks(): PortalLink[] {
+  const links: PortalLink[] = [];
+  if (siteConfig.calibreExchangeUrl) links.push({ label: "Open MBM DEX", href: siteConfig.calibreExchangeUrl, access: "public" });
+  else if (siteConfig.showLocalPortals) links.push({ label: "Open MBM DEX · local", href: siteConfig.localExchangeUrl, access: "local" });
+  if (siteConfig.calibreSwapUrl) links.push({ label: "Open Calibre Swap", href: siteConfig.calibreSwapUrl, access: "public" });
+  return links;
+}
+
+function toDestinations(links: PortalLink[], publicNote: string): Destination[] {
+  return links.map((link): Destination => ({
     label: link.label,
     href: link.href,
     access: link.access === "public" ? "public" : "local",
-    note: link.access === "public" ? "Public service" : "Development service on this computer only",
+    note: link.access === "public" ? publicNote : "Development service on this computer only",
   }));
 }
 
@@ -101,18 +129,19 @@ export const ecosystemPortals: EcosystemPortal[] = [
     slug: "calibre-blockchain",
     shortName: "CALIBRE Network",
     category: "POST-QUANTUM LAYER 1",
-    description: "Explore MBM’s own post-quantum blockchain programme: native ML-DSA keys, a laboratory test network and the developer tools that exchanges and wallets will need.",
+    description: `A decentralized, permissionless post-quantum Layer 1 blockchain: NIST-standardised ML-DSA cryptography, Quarion Doric consensus, Post-Quantum Checkpoint finality, a native UTXO transaction model and its own coin, CALIBRE Liracoin (CLX). ${calibreCredit}`,
     action: "Explore CALIBRE",
     accent: "gold",
-    signal: "SIGN · VALIDATE · ENDURE",
+    signal: "SIGN · CHECKPOINT · ENDURE",
     access: strongestAccess(calibreNetworkLinks),
+    calibreLogo: true,
     links: calibreNetworkLinks,
   },
   {
     slug: "calibre-tests",
     shortName: "Calibre Tests",
     category: "DISTRIBUTED SYSTEMS LAB",
-    description: "Open the dedicated record of Calibre protocol experiments, adversarial tests, evidence packages and verified research milestones.",
+    description: "Open the dedicated record of Calibre protocol experiments: each test names its hypothesis, threat model, environment and expected result, and keeps the evidence package that shows what actually happened.",
     action: "Explore Calibre Tests",
     accent: "blue",
     signal: "TEST · VERIFY · PUBLISH",
@@ -123,7 +152,7 @@ export const ecosystemPortals: EcosystemPortal[] = [
     slug: "calibre-exchange",
     shortName: "Calibre Exchange",
     category: "NON-CUSTODIAL EXCHANGE",
-    description: "Enter the exchange programme for transparent multichain routing, user-controlled execution and measurable route intelligence.",
+    description: "Enter the exchange programme: transparent multichain routing, comparable quotes with clear expiry and fees, and execution that stays under the user's control from start to finish.",
     action: "Visit Calibre Exchange",
     accent: "red",
     signal: "ROUTE · CONTROL · VERIFY",
@@ -134,7 +163,7 @@ export const ecosystemPortals: EcosystemPortal[] = [
     slug: "cyprus-blockchain-association",
     shortName: "Cyprus Blockchain Association",
     category: "EDUCATION & ECOSYSTEM",
-    description: "Visit the independent Cyprus Blockchain Association for education, ecosystem activity, professional participation and industry collaboration.",
+    description: "Visit the independent Cyprus Blockchain Association for education, ecosystem activity, professional participation and industry collaboration in Cyprus.",
     action: "Visit the public website",
     accent: "green",
     signal: "EDUCATE · CONNECT · ADVANCE",
@@ -148,7 +177,7 @@ export const ecosystemPortals: EcosystemPortal[] = [
     slug: "calibre-quantum-ai-trading-lab",
     shortName: "Calibre Quantum AI Trading Lab",
     category: "MARKET INTELLIGENCE R&D",
-    description: "Explore controlled research into quantum-inspired optimization, artificial intelligence and evidence-led trading decision systems.",
+    description: "Explore controlled research into quantum-inspired optimization and artificial intelligence for market analysis, measured against simple baselines and kept under human authority.",
     action: "Enter the research lab",
     accent: "violet",
     signal: "MODEL · TEST · CONTROL",
@@ -163,6 +192,9 @@ export const capabilities = [
     title: "Cybersecurity Engineering",
     summary:
       "Security architecture, threat detection, adversarial testing and resilient systems engineered into the platform from day one.",
+    description:
+      "We design security into the architecture: trust boundaries, identity and key handling, monitoring and response paths are defined before code is written. Systems are then attacked the way a real adversary would approach them, in controlled environments such as the Calibre Cybersecurity Test Lab, and every finding is tracked to a fix and a retest.",
+    points: ["Security architecture and zero-trust design", "Detection engineering and security operations", "Adversarial testing and incident readiness", "Smart-contract and protocol security reviews"],
     tags: ["Zero trust", "Security operations", "Threat intelligence"],
     accent: "blue",
   },
@@ -170,8 +202,11 @@ export const capabilities = [
     number: "02",
     title: "Blockchain Protocols",
     summary:
-      "Protocol research and engineering across consensus, interoperability, smart contracts, wallets and distributed infrastructure.",
-    tags: ["Consensus", "Cross-chain", "Smart contracts"],
+      "Protocol research and engineering across consensus, transaction models, interoperability, wallets and distributed infrastructure.",
+    description:
+      "We work at the protocol layer, where design mistakes are the hardest to undo: consensus and finality, transaction validation, UTXO and account models, wallets and node services. Our protocol work includes engineering for CALIBRE, a decentralized, permissionless post-quantum Layer 1 blockchain.",
+    points: ["Protocol, consensus and finality architecture", "Transaction models, wallets and node services", "Cross-chain and interoperability systems", "Protocol specifications and threat models"],
+    tags: ["Consensus", "UTXO models", "Cross-chain"],
     accent: "red",
   },
   {
@@ -179,7 +214,10 @@ export const capabilities = [
     title: "Artificial Intelligence",
     summary:
       "Purpose-built AI agents, decision systems and automation designed for explainability, control and operational reliability.",
-    tags: ["AI agents", "Applied intelligence", "Automation"],
+    description:
+      "We build AI agents and decision systems that can show what they did and why, with permissions, evaluation and human override designed in from the start. The work ranges from local agents and model evaluation to perception and robotics in the Calibre Artificial Intelligence Test Lab.",
+    points: ["Agentic workflow systems", "Decision support and operational automation", "Model evaluation and guardrails", "Blockchain and security intelligence"],
+    tags: ["AI agents", "Model evaluation", "Automation"],
     accent: "violet",
   },
   {
@@ -187,6 +225,9 @@ export const capabilities = [
     title: "DeFi Infrastructure",
     summary:
       "Non-custodial exchange infrastructure, liquidity intelligence, route discovery and transparent execution systems.",
+    description:
+      "Non-custodial exchange engineering from quote to settlement: quotes normalised across chains, routes scored on cost, expiry and provider health, transactions prepared for the user to sign, and results reconciled afterwards. Users keep control of their assets and can see why a route was chosen.",
+    points: ["Non-custodial exchange architecture", "DEX, bridge, solver and intent integration", "Liquidity and route intelligence", "Execution evidence and reconciliation"],
     tags: ["DEX infrastructure", "Liquidity routing", "Non-custodial"],
     accent: "green",
   },
@@ -194,15 +235,21 @@ export const capabilities = [
     number: "05",
     title: "Cryptography & PQC",
     summary:
-      "Applied cryptography and post-quantum readiness research for long-lived systems, identities and digital value networks.",
-    tags: ["Applied cryptography", "PQC readiness", "Key architecture"],
+      "Applied cryptography and post-quantum readiness for long-lived systems, identities and digital value networks.",
+    description:
+      "Applied cryptography for systems that must stay secure for decades: key and identity architecture, NIST-standardised post-quantum algorithms such as ML-DSA, hybrid designs and migration plans that avoid a single risky switch-over when quantum computers become a practical threat.",
+    points: ["Key and identity architecture", "NIST post-quantum algorithms (ML-DSA) in practice", "Post-quantum readiness assessment", "Migration and cryptographic agility planning"],
+    tags: ["Applied cryptography", "ML-DSA", "Key architecture"],
     accent: "gold",
   },
   {
     number: "06",
     title: "Cryptoeconomics & Web3",
     summary:
-      "Mechanism design, token systems, decentralized governance and incentive models grounded in measurable system behavior.",
+      "Mechanism design, token systems, decentralized governance and incentive models grounded in measurable system behaviour.",
+    description:
+      "Incentives decide how a decentralized system behaves under pressure. We model fees, staking, treasury and governance mechanisms, then stress them with adversarial and economic attack scenarios, so weaknesses are found in a model rather than in a live network.",
+    points: ["Mechanism and incentive design", "Fee, staking and treasury systems", "Decentralized governance architecture", "Economic attack and stress modelling"],
     tags: ["Mechanism design", "Governance", "Economic security"],
     accent: "blue",
   },
@@ -213,24 +260,56 @@ export const projects: Project[] = [
     slug: "calibre-blockchain",
     name: "CALIBRE Post-Quantum Blockchain",
     eyebrow: "POST-QUANTUM LAYER 1",
-    status: "Laboratory test network",
+    status: "Test network phase",
     summary:
-      "MBM’s own Layer 1 network, engineered for the post-quantum era: every account key uses NIST-standardised ML-DSA signatures, with native transaction, staking and fee modules.",
+      "A decentralized, permissionless Layer 1 blockchain built for the post-quantum era, with NIST-standardised ML-DSA cryptography, Quarion Doric consensus and Post-Quantum Checkpoint finality.",
     description:
-      "CALIBRE is built natively rather than as a copy of an existing smart-contract chain, so post-quantum signatures, transaction validation, staking and fees are designed together instead of being added later. The network currently runs as a laboratory test network on MBM-controlled infrastructure, where it is put through a scheduled adversarial test campaign before any public phase. At launch, validators join through an application and approval process.",
+      `CALIBRE is a decentralized, permissionless post-quantum Layer 1 blockchain. Its cryptography is NIST-standardised (ML-DSA). The part CALIBRE created itself is ${sentinelFirstMention}, which checks the Post-Quantum Checkpoints that give the chain its finality under Quarion Doric consensus.`,
+    story: [
+      "Value moves in a native UTXO transaction model, and the network's coin is CALIBRE Liracoin (CLX). Addresses start with clx1q on the main network and tclx1q on test networks. Wallets offer two signature choices: post-quantum, or a faster elliptic-curve option with migration to post-quantum if quantum computers arrive. Privacy options for private payments are in development.",
+      calibreCredit,
+    ],
     accent: "gold",
     capabilities: [
-      "ML-DSA post-quantum signatures for every account",
-      "Native UTXO-based transaction model",
-      "Zero-knowledge proof verification module",
-      "Approved validator onboarding at launch",
+      "Quarion Doric consensus with Post-Quantum Checkpoint finality",
+      "NIST-standardised ML-DSA post-quantum cryptography",
+      "Native UTXO transaction model and CALIBRE Liracoin (CLX)",
+      "Sentinel post-quantum checking of checkpoints",
+      "Post-quantum or faster elliptic-curve wallet signatures",
+      "Privacy options in development",
     ],
-    principles: ["Post-quantum by default", "Test before trust", "Approved validators first"],
+    principles: ["Post-quantum by design", "Decentralized and permissionless", "Test before trust", "Community developed"],
     portalLabel: "Explore CALIBRE",
     notice: "CALIBRE is in a test phase. Test-network tokens have no monetary value and cannot be bought or sold. Nothing on this website is an offer of crypto-assets, a prospectus or investment advice.",
-    destinations: siteConfig.calibreWebsiteUrl
-      ? [{ label: "Visit the CALIBRE website", href: siteConfig.calibreWebsiteUrl, access: "public", note: "Official CALIBRE network website" }]
-      : undefined,
+    calibreLogo: true,
+    facts: [
+      { label: "CONSENSUS", title: "Quarion Doric", text: "CALIBRE's consensus protocol, through which a decentralized, permissionless network of validators agrees on one shared history." },
+      { label: "FINALITY", title: "Post-Quantum Checkpoint", text: "Finality is recorded in Post-Quantum Checkpoints: checkpoints signed with post-quantum cryptography that confirm the chain's history." },
+      { label: "CALIBRE'S OWN ALGORITHM", title: "Sentinel", text: "CALIBRE's own post-quantum checking algorithm, built on ML-DSA-65 cryptography. Sentinel checks the Post-Quantum Checkpoints." },
+      { label: "SIGNATURES", title: "Two signature choices", text: "Wallets offer a post-quantum signature, or a faster elliptic-curve option with migration to post-quantum if quantum computers arrive. The post-quantum cryptography is NIST-standardised ML-DSA." },
+      { label: "TRANSACTION MODEL", title: "Native UTXO", text: "CALIBRE uses a native UTXO (unspent transaction output) model: each transaction spends existing UTXOs and creates new ones. Privacy options for private payments are in development." },
+      { label: "COIN AND ADDRESSES", title: "CALIBRE Liracoin (CLX)", text: "The network's own coin. Main-network addresses start with clx1q; test-network addresses start with tclx1q." },
+    ],
+    components: {
+      title: "The CALIBRE ecosystem",
+      intro: "Around the chain, the CALIBRE community is building a family of applications:",
+      items: [
+        { name: "CALIBRE Wallet", role: "Wallet" },
+        { name: "MBM DEX", role: "Exchange" },
+        { name: "Explorer", role: "Block explorer" },
+        { name: "CALIBRE Stake", role: "Staking" },
+        { name: "Nebula", role: "Token launchpad" },
+        { name: "CALIBRE Terminal", role: "Trading charts" },
+        { name: "QORDEX", role: "Indexer" },
+        { name: "METHUSELAH", role: "Archive" },
+        { name: "CALIBRE Governance", role: "Governance" },
+        { name: "CALIBRE Academy", role: "Education" },
+      ],
+    },
+    destinations: (() => {
+      const links = calibreWebsiteLinks();
+      return links.length ? toDestinations(links, "Official CALIBRE network website") : undefined;
+    })(),
   },
   {
     slug: "calibre-exchange",
@@ -250,7 +329,7 @@ export const projects: Project[] = [
     ],
     principles: ["User control", "Transparent routes", "Measured reliability"],
     portalLabel: "Visit Calibre Exchange",
-    destinations: exchangeDestinations(),
+    destinations: toDestinations(exchangeLinks(), "Public MBM DEX exchange"),
   },
   {
     slug: "nucleus-protocol",
@@ -401,11 +480,11 @@ export const projects: Project[] = [
 
 export const projectDetails: Record<string, ProjectDetail> = {
   "calibre-blockchain": {
-    challenge: "Most blockchains rely on signature schemes that a large enough quantum computer could break. Keys published on a ledger today may need to stay safe for decades, so migrating later is risky and disruptive.",
-    response: "CALIBRE uses post-quantum signatures for every user key from the first block, and treats the network’s own security as something to be attacked and measured before it is trusted. Development, wallet and exchange tooling come first; broader programmability follows once the base layer has been proven.",
-    currentWork: ["Laboratory test network with a scheduled attack campaign", "Desktop wallet with post-quantum keys", "Developer API and SDKs for exchanges and wallets", "Validator application and approval process"],
+    challenge: "Most blockchains in use today rely on elliptic-curve signatures that a large enough quantum computer could break. Keys and history published on a ledger may need to stay safe for decades, so moving a running network to new cryptography later is risky and disruptive.",
+    response: "CALIBRE builds post-quantum security into the base layer: NIST-standardised ML-DSA cryptography, Post-Quantum Checkpoints for finality and Sentinel to check them. Wallet holders choose between a post-quantum signature and a faster elliptic-curve option that can migrate to post-quantum if quantum computers arrive. The network is attacked and measured on test networks before it is trusted.",
+    currentWork: ["Test networks running Quarion Doric consensus and Post-Quantum Checkpoints", "CALIBRE Wallet with post-quantum and elliptic-curve signature choices", "Explorer, QORDEX indexer and METHUSELAH archive for reading the chain", "Privacy options for private payments"],
     evidence: ["Attack-campaign reports with clear pass and fail results", "Chained audit logs of network operations", "Versioned releases with published checksums", "Documented known limitations for each release"],
-    audience: ["Exchanges and wallet providers", "Prospective validator operators", "Post-quantum cryptography researchers"],
+    audience: ["Exchanges and wallet providers", "Validator operators", "Builders and token projects", "Post-quantum cryptography researchers"],
   },
   "nucleus-protocol": {
     challenge: "Distributed systems often combine consensus, accounts, assets, governance and cryptography before their trust assumptions are stated clearly. That makes weaknesses expensive to discover later.",
@@ -469,6 +548,7 @@ export const roles = [
   {
     title: "Senior Blockchain Protocol Engineer",
     team: "CALIBRE Network",
+    focus: "Consensus, transaction validation and node software for post-quantum Layer 1 networks, from specification to tested release.",
     location: "Remote · Global",
     type: "Talent network",
     skills: ["Distributed systems", "Rust / Go", "Consensus"],
@@ -476,6 +556,7 @@ export const roles = [
   {
     title: "Protocol Security Engineer",
     team: "CALIBRE & Cybersecurity",
+    focus: "Adversarial testing, threat modelling and review of protocol and wallet code, with every result kept as reproducible evidence.",
     location: "Remote · Global",
     type: "Talent network",
     skills: ["Rust", "Formal methods", "Adversarial testing"],
@@ -483,6 +564,7 @@ export const roles = [
   {
     title: "AI Systems Engineer",
     team: "Calibre Artificial Intelligence Test Lab",
+    focus: "Agents, evaluation pipelines and guardrails for AI systems that must explain their decisions and stay under human control.",
     location: "Remote · Global",
     type: "Talent network",
     skills: ["Python", "Agents", "Evaluation"],
@@ -490,6 +572,7 @@ export const roles = [
   {
     title: "DeFi / Routing Engineer",
     team: "Calibre Exchange",
+    focus: "Multichain quote normalisation, route scoring and non-custodial transaction flows for exchange infrastructure.",
     location: "Remote · Global",
     type: "Talent network",
     skills: ["TypeScript", "DEX APIs", "Cross-chain systems"],
@@ -497,6 +580,7 @@ export const roles = [
   {
     title: "Security Operations Engineer",
     team: "Calibre Cybersecurity Test Lab",
+    focus: "Detection engineering, monitoring and incident-response exercises in a segmented cyber range with forensic evidence handling.",
     location: "Cyprus / Remote",
     type: "Talent network",
     skills: ["SIEM", "Detection engineering", "Incident response"],
@@ -504,6 +588,7 @@ export const roles = [
   {
     title: "Product Designer — Complex Systems",
     team: "Product Engineering",
+    focus: "Interfaces that make complex systems understandable: wallets, explorers, dashboards and evidence views that people can trust.",
     location: "Remote · Global",
     type: "Talent network",
     skills: ["Design systems", "Data UX", "Prototyping"],
