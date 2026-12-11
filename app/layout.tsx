@@ -56,7 +56,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#060a13",
-  colorScheme: "dark",
+  colorScheme: "dark light",
 };
 
 function organizationJsonLd() {

@@ -95,7 +95,6 @@ function exchangeLinks(): PortalLink[] {
   const links: PortalLink[] = [];
   if (siteConfig.calibreExchangeUrl) links.push({ label: "Open MBM DEX", href: siteConfig.calibreExchangeUrl, access: "public" });
   else if (siteConfig.showLocalPortals) links.push({ label: "Open MBM DEX · local", href: siteConfig.localExchangeUrl, access: "local" });
-  if (siteConfig.calibreSwapUrl) links.push({ label: "Open Calibre Swap", href: siteConfig.calibreSwapUrl, access: "public" });
   return links;
 }
 

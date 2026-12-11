@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { PageHero } from "../../components/page-hero";
 import { capabilities } from "../../lib/content";
+import { pageMetadata } from "../../lib/page-metadata";
 
-export const metadata: Metadata = { title: "Capabilities", description: "Integrated cybersecurity, blockchain, AI, DeFi, cryptography and cryptoeconomic engineering capabilities.", alternates: { canonical: "/capabilities" } };
+export const metadata: Metadata = pageMetadata("/capabilities", "Capabilities", "Integrated cybersecurity, blockchain, AI, DeFi, cryptography and cryptoeconomic engineering capabilities.");
 
 export default function CapabilitiesPage() {
   return (

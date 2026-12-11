@@ -39,7 +39,8 @@ test("every page has the theme switcher and the theme-init script in <head>", as
     const head = html.slice(0, html.indexOf("</head>"));
     assert.match(head, /<script id="theme-init">/, `${path}: theme-init script runs before first paint`);
     assert.match(head, /localStorage/, `${path}: theme-init reads the saved choice`);
-    assert.match(head, /prefers-color-scheme: light/, `${path}: theme-init respects the device setting`);
+    assert.match(head, /"dark-blue"\)?;?d\.setAttribute|\|\|"dark-blue"/, `${path}: Dark blue is the default for first visits`);
+    assert.doesNotMatch(head, /prefers-color-scheme/, `${path}: first visit always shows the brand colour`);
   }
 });
 

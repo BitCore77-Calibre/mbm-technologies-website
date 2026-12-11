@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { PageHero } from "../../components/page-hero";
+import { pageMetadata } from "../../lib/page-metadata";
 
-export const metadata: Metadata = { title: "Research", description: "MBM Technologies research across post-quantum cryptography, decentralized governance, AI assurance and cryptographic transparency.", alternates: { canonical: "/research" } };
+export const metadata: Metadata = pageMetadata("/research", "Research", "MBM Technologies research across post-quantum cryptography, decentralized governance, AI assurance and cryptographic transparency.");
 
 const topics = [
   ["R-01", "Post-quantum transition", "How should long-lived platforms gain cryptographic agility and move toward quantum-resistant primitives without creating a fragile migration event?", "This question shapes CALIBRE's two wallet signature choices: post-quantum, or a faster elliptic-curve option that can migrate to post-quantum if quantum computers arrive.", "CRYPTOGRAPHY · SYSTEMS"],

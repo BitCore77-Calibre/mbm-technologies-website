@@ -11,7 +11,6 @@ function portalLinks(): FooterLink[] {
   if (siteConfig.showLocalPortals) links.push({ label: "CALIBRE website · local", href: siteConfig.localCalibreWebsiteUrl });
   if (siteConfig.calibreExchangeUrl) links.push({ label: "MBM DEX", href: siteConfig.calibreExchangeUrl });
   else if (siteConfig.showLocalPortals) links.push({ label: "MBM DEX · local", href: siteConfig.localExchangeUrl });
-  if (siteConfig.calibreSwapUrl) links.push({ label: "Calibre Swap", href: siteConfig.calibreSwapUrl });
   links.push({ label: "Cyprus Blockchain Association", href: "https://cyprusblockchainassociation.com.cy/" });
   return links;
 }

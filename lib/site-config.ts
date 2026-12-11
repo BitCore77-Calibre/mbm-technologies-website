@@ -37,7 +37,6 @@ export const siteConfig = {
   calibreWebsiteUrl: cleanUrl(env.VITE_CALIBRE_WEBSITE_URL),
   /** Public address of the MBM DEX exchange. */
   calibreExchangeUrl: cleanUrl(env.VITE_CALIBRE_EXCHANGE_URL),
-  calibreSwapUrl: cleanUrl(env.VITE_CALIBRE_SWAP_URL),
 
   /** Local development addresses (only used when showLocalPortals is true). */
   localExchangeUrl: cleanUrl(env.VITE_LOCAL_EXCHANGE_URL) || "http://127.0.0.1:3031",

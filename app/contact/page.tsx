@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { PageHero } from "../../components/page-hero";
 import { SubmissionForm } from "../../components/submission-form";
 import { company } from "../../lib/site-config";
+import { pageMetadata } from "../../lib/page-metadata";
 
-export const metadata: Metadata = { title: "Start a Project", description: "Discuss a cybersecurity, blockchain, AI, DeFi or cryptography engineering project with MBM Technologies.", alternates: { canonical: "/contact" } };
+export const metadata: Metadata = pageMetadata("/contact", "Start a Project", "Discuss a cybersecurity, blockchain, AI, DeFi or cryptography engineering project with MBM Technologies.");
 
 export default function ContactPage() {
   return <main>

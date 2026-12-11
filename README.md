@@ -54,7 +54,7 @@ Everything is explained inside [.env.example](.env.example). The most useful:
 | Setting | What it does |
 | --- | --- |
 | `MBM_WEB_PORT` | Port on your computer (default 3000). |
-| `VITE_SHOW_LOCAL_PORTALS` | `true` shows buttons to Calibre Exchange (:3001) and Swap (:3030) running on the same computer. Always `false` on the public site. |
+| `VITE_SHOW_LOCAL_PORTALS` | `true` shows buttons to the MBM DEX (127.0.0.1:3031) and the CALIBRE website (127.0.0.1:3900) running on the same computer. Always `false` on the public site. |
 | `VITE_CALIBRE_WEBSITE_URL` | Public CALIBRE website address, once it has a domain. |
 | `VITE_COMPANY_*`, `VITE_CONTACT_EMAIL` | Company details shown in the footer, contact page and privacy notice. |
 | `ADMIN_PASSWORD` | Turns on the private inbox at `/admin` (12+ characters). |

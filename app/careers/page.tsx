@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { PageHero } from "../../components/page-hero";
 import { SubmissionForm } from "../../components/submission-form";
 import { roles } from "../../lib/content";
+import { pageMetadata } from "../../lib/page-metadata";
 
-export const metadata: Metadata = { title: "Careers", description: "Join the MBM Technologies global talent network for cybersecurity, blockchain, AI, DeFi and systems engineering roles.", alternates: { canonical: "/careers" } };
+export const metadata: Metadata = pageMetadata("/careers", "Careers", "Join the MBM Technologies global talent network for cybersecurity, blockchain, AI, DeFi and systems engineering roles.");
 
 export default function CareersPage() {
   return <main>

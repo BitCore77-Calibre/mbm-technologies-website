@@ -4,8 +4,9 @@ import { ProjectCard } from "../../components/project-card";
 import { EcosystemPortalCard } from "../../components/ecosystem-portal-card";
 import { ecosystemPortals, projects } from "../../lib/content";
 import { siteConfig } from "../../lib/site-config";
+import { pageMetadata } from "../../lib/page-metadata";
 
-export const metadata: Metadata = { title: "Projects", description: "Explore the protocol, exchange, cybersecurity and AI systems in the MBM Technologies portfolio.", alternates: { canonical: "/projects" } };
+export const metadata: Metadata = pageMetadata("/projects", "Projects", "Explore the protocol, exchange, cybersecurity and AI systems in the MBM Technologies portfolio.");
 
 export default function ProjectsPage() {
   return (

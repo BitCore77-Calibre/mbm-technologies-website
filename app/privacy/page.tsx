@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { company } from "../../lib/site-config";
+import { pageMetadata } from "../../lib/page-metadata";
 
-export const metadata: Metadata = { title: "Privacy", description: "Privacy information for MBM Technologies website enquiries and talent registrations.", alternates: { canonical: "/privacy" } };
+export const metadata: Metadata = pageMetadata("/privacy", "Privacy", "Privacy information for MBM Technologies website enquiries and talent registrations.");
 
 // Change this date whenever the notice changes.
 const LAST_UPDATED = "29 October 2026";
