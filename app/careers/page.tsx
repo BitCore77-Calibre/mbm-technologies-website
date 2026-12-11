@@ -11,7 +11,7 @@ export default function CareersPage() {
     <section className="content-section shell">
       <div className="content-intro"><h2>Specialists who can see the whole system.</h2><p>The roles below identify capabilities we expect to need as programmes grow. They are invitations to join our talent network, not a promise that every position is immediately open. We value evidence of deep work, intellectual honesty and the ability to collaborate across disciplines.</p></div>
       <div className="role-grid">
-        {roles.map(role => <article className="role-card" key={role.title}><div><div className="role-meta"><span>{role.location}</span><span>{role.type}</span></div><h3>{role.title}</h3><p>{role.team}</p></div><div className="role-skills">{role.skills.map(skill => <span key={skill}>{skill}</span>)}</div></article>)}
+        {roles.map(role => <article className="role-card" key={role.title}><div><div className="role-meta"><span>{role.location}</span><span>{role.type}</span></div><h3>{role.title}</h3><p>{role.team}</p><p className="role-focus">{role.focus}</p></div><div className="role-skills">{role.skills.map(skill => <span key={skill}>{skill}</span>)}</div></article>)}
       </div>
       <section className="talent-standard">
         <div className="content-intro"><h2>What matters more than a perfect résumé.</h2><p>We look for people who can explain their decisions, expose uncertainty and show evidence of difficult work. Different educational and professional paths are welcome when the technical foundation is real.</p></div>
