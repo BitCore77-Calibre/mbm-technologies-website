@@ -49,7 +49,8 @@ export function SubmissionForm({ kind, selectedRole }: { kind: FormKind; selecte
     loadTurnstile()
       .then(api => {
         if (!cancelled && widgetId.current === undefined) {
-          widgetId.current = api.render(element, { sitekey: siteKey, theme: "dark", action: kind });
+          const light = document.documentElement.getAttribute("data-theme") === "white";
+          widgetId.current = api.render(element, { sitekey: siteKey, theme: light ? "light" : "dark", action: kind });
         }
       })
       .catch(() => { /* The server reports a clear error if the check is required. */ });
