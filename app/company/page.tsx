@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowIcon } from "../../components/brand";
 import { PageHero } from "../../components/page-hero";
+import { calibreCredit } from "../../lib/content";
+import { pageMetadata } from "../../lib/page-metadata";
 
-export const metadata: Metadata = { title: "Company", description: "Learn how MBM Technologies combines global engineering disciplines from its base in Cyprus." };
+export const metadata: Metadata = pageMetadata("/company", "Company", "Learn how MBM Technologies combines global engineering disciplines from its base in Cyprus.");
 
 export default function CompanyPage() {
   return <main>
@@ -17,14 +19,25 @@ export default function CompanyPage() {
         <div className="content-intro"><h2>A connected deep-technology ecosystem.</h2><p>MBM Technologies is the parent engineering system. Specialist programmes keep their own technical identity while sharing governance, security principles, research discipline and company infrastructure.</p></div>
         <div className="division-grid">
           {[
-            ["CALIBRE", "Protocol, exchange and test laboratories", "Distributed systems · non-custodial exchange · protocol evidence"],
+            ["CALIBRE", "Post-quantum Layer 1, exchange and test laboratories", calibreCredit],
             ["CYBERSECURITY", "Defence, assurance and digital forensics", "Threat modelling · cyber range · incident evidence"],
             ["ARTIFICIAL INTELLIGENCE", "Models, agents and physical intelligence", "Evaluation · automation · robotics · human control"],
             ["RESEARCH", "Cryptography, economics and systems inquiry", "PQC · governance · monetary transparency · assurance"],
             ["PLATFORM ENGINEERING", "Reusable infrastructure and governed delivery", "Components · telemetry · release controls · operations"],
-            ["ECOSYSTEM", "Education and professional participation", "Cyprus Blockchain Association initiative · publications · talent"],
+            ["ECOSYSTEM", "Education and professional participation", "Cyprus Blockchain Association gateway · publications · talent network"],
           ].map(([label,title,copy],index) => <article key={label}><span className="mono">0{index + 1} / {label}</span><h3>{title}</h3><p>{copy}</p></article>)}
         </div>
+      </section>
+      <section className="company-approach">
+        <div className="content-intro"><h2>What MBM Technologies does.</h2><p>Four kinds of work share one engineering standard: explicit trust boundaries, inspectable evidence and honest status labels.</p></div>
+        <ol className="approach-list">
+          {[
+            ["Engineering programmes", "Long-running work where MBM sets direction and builds: engineering for the CALIBRE network, the Calibre Exchange programme, Nucleus protocol research and Central Exchange Studio."],
+            ["Specialist engagements", "Research, architecture, implementation or assurance for organisations with a hard problem. The boundary, responsibilities and expected evidence are agreed before work starts."],
+            ["Laboratories", "Three test environments, for distributed systems, artificial intelligence and cybersecurity, that turn claims into repeatable experiments with preserved results."],
+            ["Ecosystem and talent", "A direct gateway to the independent Cyprus Blockchain Association, and a global talent network of engineers and researchers who want to work on consequential systems."],
+          ].map(([title, copy], index) => <li key={title}><span>0{index + 1}</span><strong>{title}</strong><p>{copy}</p></li>)}
+        </ol>
       </section>
       <section className="company-truth">
         <div><p className="eyebrow"><span />STATUS DISCIPLINE</p><h2>We label what exists today.</h2></div>

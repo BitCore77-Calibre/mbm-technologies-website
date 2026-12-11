@@ -1,17 +1,9 @@
 import type { Metadata } from "next";
 import { PageHero } from "../../components/page-hero";
 import { capabilities } from "../../lib/content";
+import { pageMetadata } from "../../lib/page-metadata";
 
-export const metadata: Metadata = { title: "Capabilities", description: "Integrated cybersecurity, blockchain, AI, DeFi, cryptography and cryptoeconomic engineering capabilities." };
-
-const details = [
-  ["Security architecture and zero-trust design", "Detection engineering and security operations", "Adversarial testing and incident readiness", "Smart-contract and protocol security"],
-  ["Protocol and consensus architecture", "Cross-chain and interoperability systems", "Smart contracts, wallets and node services", "Protocol specifications and threat models"],
-  ["Agentic workflow systems", "Decision support and operational automation", "Model evaluation and guardrails", "Blockchain and security intelligence"],
-  ["Non-custodial exchange architecture", "DEX, bridge, solver and intent integration", "Liquidity and route intelligence", "Execution evidence and reconciliation"],
-  ["Key and identity architecture", "Cryptographic protocol design", "Post-quantum readiness assessment", "Migration and cryptographic agility planning"],
-  ["Mechanism and incentive design", "Token and treasury systems", "Decentralized governance architecture", "Economic attack and stress modelling"],
-];
+export const metadata: Metadata = pageMetadata("/capabilities", "Capabilities", "Integrated cybersecurity, blockchain, AI, DeFi, cryptography and cryptoeconomic engineering capabilities.");
 
 export default function CapabilitiesPage() {
   return (
@@ -23,17 +15,22 @@ export default function CapabilitiesPage() {
           <p>MBM Technologies works across the full engineering chain: threat and opportunity definition, architecture, protocol design, implementation, validation and operational readiness. Engagements can begin with one specialist workstream and expand into a complete programme.</p>
         </div>
         <div className="detail-grid">
-          {capabilities.map((item, index) => (
+          {capabilities.map((item) => (
             <article className={`detail-card accent-${item.accent}`} key={item.number}>
               <span className="mono">CAPABILITY / {item.number}</span>
               <h3>{item.title}</h3>
-              <p>{item.summary}</p>
-              <ul className="detail-list">{details[index].map(detail => <li key={detail}>{detail}</li>)}</ul>
+              <p>{item.description}</p>
+              <ul className="detail-list">{item.points.map(point => <li key={point}>{point}</li>)}</ul>
             </article>
           ))}
         </div>
         <div className="principle-strip">
-          {["Security before scale", "Evidence over theatre", "Modular architecture", "Human accountability"].map((item, i) => <div key={item}><span>0{i + 1}</span><strong>{item}</strong></div>)}
+          {[
+            ["Security before scale", "Trust boundaries and threat models come first; growth comes after the system holds."],
+            ["Evidence over theatre", "Every claim is backed by tests, logs or measurements that someone else can inspect."],
+            ["Modular architecture", "Components with clear ownership can be replaced or hardened without rebuilding everything."],
+            ["Human accountability", "Automation assists decisions; named people stay responsible for consequential actions."],
+          ].map(([item, copy], i) => <div key={item}><span>0{i + 1}</span><strong>{item}</strong><p>{copy}</p></div>)}
         </div>
         <section className="capability-delivery">
           <div className="content-intro"><h2>What an engagement can deliver.</h2><p>The exact output depends on the programme stage. MBM defines deliverables as evidence that another engineer, reviewer or decision-maker can inspect—not as a presentation that disappears after the meeting.</p></div>

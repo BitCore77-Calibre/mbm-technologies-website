@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowIcon } from "../../../components/brand";
+import { CalibreLogo } from "../../../components/calibre-logo";
 import { ProjectCard } from "../../../components/project-card";
 import { projectDetails, projects } from "../../../lib/content";
+import { absoluteUrl } from "../../../lib/site-config";
 
 export function generateStaticParams() { return projects.map(({ slug }) => ({ slug })); }
 
@@ -11,12 +13,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const project = projects.find(item => item.slug === slug);
   if (!project) return {};
-  const image = project.image ? `https://mbm-technologies.lakdepal.chatgpt.site${project.image}` : undefined;
+  const image = absoluteUrl(project.image ?? "/og.jpg");
   return {
     title: project.name,
     description: project.summary,
-    openGraph: { title: project.name, description: project.summary, images: image ? [image] : [] },
-    twitter: { card: "summary_large_image", title: project.name, description: project.summary, images: image ? [image] : [] },
+    alternates: { canonical: absoluteUrl(`/projects/${project.slug}`) },
+    openGraph: { title: project.name, description: project.summary, url: absoluteUrl(`/projects/${project.slug}`), images: [image] },
+    twitter: { card: "summary_large_image", title: project.name, description: project.summary, images: [image] },
   };
 }
 
@@ -36,6 +39,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <h1>{project.name}</h1>
           </div>
           <div>
+            {project.calibreLogo && <div className="project-brand"><CalibreLogo size="large" priority /></div>}
             <span className="project-status"><i />{project.status.toUpperCase()}</span>
             <p>{project.summary}</p>
           </div>
@@ -45,7 +49,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         <section className="project-lab-visual shell" aria-label={`${project.name} laboratory`}>
           <figure>
             <div className="project-lab-frame">
-              <img src={project.image} alt={project.imageAlt ?? ""} width="1536" height="864" />
+              <img src={project.image} alt={project.imageAlt ?? ""} width="1600" height="900" decoding="async" fetchPriority="high" />
               <span className="project-lab-scan" aria-hidden="true" />
             </div>
             <figcaption>
@@ -62,6 +66,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </div>
         <div className="project-body-copy">
           <p>{project.description}</p>
+          {project.story?.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
           <div className="project-capabilities">
             {project.capabilities.map((item, index) => <div key={item}><span>{item}</span><i>0{index + 1}</i></div>)}
           </div>
@@ -70,11 +75,32 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           {project.destinations && (
             <div className="project-destinations">
               <span className="mono">PROGRAMME DESTINATIONS</span>
-              {project.destinations.map(destination => <a href={destination.href} target="_blank" rel={destination.access === "public" ? "noopener noreferrer" : undefined} key={destination.href}><span><strong>{destination.label}</strong><small>{destination.note}</small></span><ArrowIcon /></a>)}
+              {project.destinations.map(destination => <a href={destination.href} target="_blank" rel="noopener noreferrer" key={destination.href}><span><strong>{destination.label}</strong><small>{destination.note}</small></span><ArrowIcon /></a>)}
             </div>
           )}
         </div>
       </section>
+      {project.facts && (
+        <section className="programme-facts shell" aria-labelledby="programme-facts-title">
+          <div className="section-heading compact-heading">
+            <div>
+              <p className="eyebrow"><span />HOW IT WORKS</p>
+              <h2 id="programme-facts-title">The building blocks<br />of <em>the network.</em></h2>
+            </div>
+            <p>The facts that define how the network works, from consensus and finality to the signatures and addresses people use every day.</p>
+          </div>
+          <div className="facts-grid">
+            {project.facts.map(fact => <article key={fact.title}><span className="mono">{fact.label}</span><h3>{fact.title}</h3><p>{fact.text}</p></article>)}
+          </div>
+          {project.components && (
+            <div className="component-list">
+              <span className="mono">{project.components.title.toUpperCase()}</span>
+              <p>{project.components.intro}</p>
+              <ul>{project.components.items.map(item => <li key={item.name}><strong>{item.name}</strong><span>{item.role}</span></li>)}</ul>
+            </div>
+          )}
+        </section>
+      )}
       {detail && (
         <section className="programme-depth">
           <div className="shell">
