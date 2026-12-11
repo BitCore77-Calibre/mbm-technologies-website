@@ -13,6 +13,8 @@ const laboratoryProjects = ["calibre-tests", "calibre-artificial-intelligence-te
   .map(slug => projects.find(project => project.slug === slug))
   .filter((project): project is NonNullable<typeof project> => Boolean(project));
 
+const railKeywords = ["CRYPTOGRAPHY", "BLOCKCHAIN ENGINEERING", "ARTIFICIAL INTELLIGENCE", "CRYPTOECONOMICS", "WEB3", "DECENTRALIZED FINANCE", "POST-QUANTUM CRYPTOGRAPHY"];
+
 const numberWords = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 function countWord(count: number) {
   return numberWords[count] ?? String(count);
@@ -48,8 +50,10 @@ export default function Home() {
 
       <section className="technology-rail" aria-label="Core disciplines">
         <div className="rail-track mono">
-          {["CRYPTOGRAPHY", "BLOCKCHAIN ENGINEERING", "ARTIFICIAL INTELLIGENCE", "CRYPTOECONOMICS", "WEB3", "DECENTRALIZED FINANCE", "POST-QUANTUM CRYPTOGRAPHY"].map((item) => (
-            <span key={item}>{item}<i /></span>
+          {[false, true].map(copy => (
+            <div className="rail-group" aria-hidden={copy || undefined} key={String(copy)}>
+              {railKeywords.map((item) => <span key={item}>{item}<i /></span>)}
+            </div>
           ))}
         </div>
       </section>
