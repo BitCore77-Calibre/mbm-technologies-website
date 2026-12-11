@@ -32,7 +32,7 @@ export default function CompanyPage() {
         <div className="content-intro"><h2>What MBM Technologies does.</h2><p>Four kinds of work share one engineering standard: explicit trust boundaries, inspectable evidence and honest status labels.</p></div>
         <ol className="approach-list">
           {[
-            ["Engineering programmes", "Long-running work where MBM sets direction and builds: engineering for the CALIBRE network, the Calibre Exchange programme, Nucleus protocol research and Central Exchange Studio."],
+            ["Engineering programmes", "Long-running work where MBM sets direction and builds: engineering for the CALIBRE network, the MBM DEX exchange, Nucleus protocol research and Central Exchange Studio."],
             ["Specialist engagements", "Research, architecture, implementation or assurance for organisations with a hard problem. The boundary, responsibilities and expected evidence are agreed before work starts."],
             ["Laboratories", "Three test environments, for distributed systems, artificial intelligence and cybersecurity, that turn claims into repeatable experiments with preserved results."],
             ["Ecosystem and talent", "A direct gateway to the independent Cyprus Blockchain Association, and a global talent network of engineers and researchers who want to work on consequential systems."],

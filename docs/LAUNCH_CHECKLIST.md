@@ -42,9 +42,8 @@ Status of what the website needs before it goes public.
 
 - [ ] Is **Nucleus Protocol** still a separate live programme, or an older
       name for CALIBRE? (Kept for now.)
-- [ ] **Calibre Exchange** is described as a multichain exchange with bridges
-      and solvers. How does it relate to the MBM DEX, and should "bridges"
-      stay given CALIBRE's no-bridges direction?
+- [x] **Calibre Exchange** renamed **MBM DEX** (owner, 11 Dec 2026); the old
+      page address forwards to `/projects/mbm-dex`.
 - [ ] Should **Orbit City**, the **CALIBRE wallet** or the **developer
       SDKs** appear on the MBM site, or only on the CALIBRE website?
 - [ ] Is the **Cyprus Blockchain Association** an MBM initiative or fully
