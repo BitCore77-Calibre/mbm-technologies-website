@@ -118,9 +118,9 @@ const calibreNetworkLinks: PortalLink[] = [
   { label: "Programme overview", href: "/projects/calibre-blockchain", access: "internal" },
 ];
 
-const calibreExchangeLinks: PortalLink[] = [
+const mbmDexLinks: PortalLink[] = [
   ...exchangeLinks(),
-  { label: "Programme overview", href: "/projects/calibre-exchange", access: "internal" },
+  { label: "Programme overview", href: "/projects/mbm-dex", access: "internal" },
 ];
 
 export const ecosystemPortals: EcosystemPortal[] = [
@@ -148,15 +148,15 @@ export const ecosystemPortals: EcosystemPortal[] = [
     links: [{ label: "Explore Calibre Tests", href: "/projects/calibre-tests", access: "internal" }],
   },
   {
-    slug: "calibre-exchange",
-    shortName: "Calibre Exchange",
+    slug: "mbm-dex",
+    shortName: "MBM DEX",
     category: "NON-CUSTODIAL EXCHANGE",
     description: "Enter the exchange programme: transparent multichain routing, comparable quotes with clear expiry and fees, and execution that stays under the user's control from start to finish.",
-    action: "Visit Calibre Exchange",
+    action: "Visit MBM DEX",
     accent: "red",
     signal: "ROUTE · CONTROL · VERIFY",
-    access: strongestAccess(calibreExchangeLinks),
-    links: calibreExchangeLinks,
+    access: strongestAccess(mbmDexLinks),
+    links: mbmDexLinks,
   },
   {
     slug: "cyprus-blockchain-association",
@@ -311,14 +311,14 @@ export const projects: Project[] = [
     })(),
   },
   {
-    slug: "calibre-exchange",
-    name: "Calibre Exchange",
+    slug: "mbm-dex",
+    name: "MBM DEX",
     eyebrow: "MULTICHAIN LIQUIDITY",
     status: "Active development",
     summary:
       "Intelligent non-custodial multichain exchange infrastructure built around transparent routing, user control and verifiable execution.",
     description:
-      "Calibre Exchange is an intelligent routing and execution platform for digital-asset journeys across chains. It is designed to compare usable routes across decentralized liquidity sources while preserving non-custodial control and clear execution evidence.",
+      "MBM DEX is an intelligent routing and execution platform for digital-asset journeys across chains. It is designed to compare usable routes across decentralized liquidity sources while preserving non-custodial control and clear execution evidence.",
     accent: "red",
     capabilities: [
       "Cross-chain route intelligence",
@@ -327,7 +327,7 @@ export const projects: Project[] = [
       "Non-custodial transaction workflows",
     ],
     principles: ["User control", "Transparent routes", "Measured reliability"],
-    portalLabel: "Visit Calibre Exchange",
+    portalLabel: "Visit MBM DEX",
     destinations: toDestinations(exchangeLinks(), "Public MBM DEX exchange"),
   },
   {
@@ -492,9 +492,9 @@ export const projectDetails: Record<string, ProjectDetail> = {
     evidence: ["Versioned protocol specifications", "Executable test cases and reference implementations", "Threat models and trust-boundary records", "Reproducible test-network evidence"],
     audience: ["Protocol researchers", "Distributed-systems engineers", "Wallet and infrastructure developers"],
   },
-  "calibre-exchange": {
+  "mbm-dex": {
     challenge: "A cross-chain swap can depend on several independent networks, liquidity venues, bridges and solvers. A visually attractive quote is not enough; users need to understand route quality, expiry, fees and execution risk.",
-    response: "Calibre Exchange is designed around non-custodial control, synchronized quote comparison and explicit route evidence. Providers remain modular so unhealthy or unsuitable routes can be excluded without rebuilding the exchange.",
+    response: "MBM DEX is designed around non-custodial control, synchronized quote comparison and explicit route evidence. Providers remain modular so unhealthy or unsuitable routes can be excluded without rebuilding the exchange.",
     currentWork: ["Multichain quote normalization", "Route scoring and provider-health signals", "Wallet and transaction preparation flows", "Fee, expiry and execution-evidence controls"],
     evidence: ["Comparable quote snapshots", "Route decision and provider records", "Transaction simulation and expiry checks", "Post-execution reconciliation results"],
     audience: ["Digital-asset users", "Wallet and exchange operators", "Liquidity and infrastructure partners"],
@@ -570,7 +570,7 @@ export const roles = [
   },
   {
     title: "DeFi / Routing Engineer",
-    team: "Calibre Exchange",
+    team: "MBM DEX",
     focus: "Multichain quote normalisation, route scoring and non-custodial transaction flows for exchange infrastructure.",
     location: "Remote · Global",
     type: "Talent network",

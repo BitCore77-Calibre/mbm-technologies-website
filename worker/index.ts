@@ -12,6 +12,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
   if (url.pathname === "/api/registrations") return handleRegistration(request, env, ctx);
   if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return handleAdmin(request, env);
+  // Old address of the exchange page (renamed "Calibre Exchange" -> "MBM DEX", Dec 2026).
+  if (url.pathname === "/projects/calibre-exchange") return Response.redirect(new URL("/projects/mbm-dex", url).toString(), 301);
   if (url.pathname === "/robots.txt") return robotsTxt(request);
   if (url.pathname === "/sitemap.xml") return sitemapXml();
   if (url.pathname === "/healthz") return new Response("ok", { headers: { "content-type": "text/plain", "Cache-Control": "no-store" } });

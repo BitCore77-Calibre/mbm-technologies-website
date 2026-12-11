@@ -79,7 +79,7 @@ test("pages send security headers", async () => {
 
 test("every project page renders", async () => {
   const worker = await loadWorker();
-  for (const slug of ["calibre-blockchain", "calibre-exchange", "nucleus-protocol", "calibre-tests", "cyprus-blockchain-association"]) {
+  for (const slug of ["calibre-blockchain", "mbm-dex", "nucleus-protocol", "calibre-tests", "cyprus-blockchain-association"]) {
     const response = await worker.fetch(new Request(`https://mbm.test/projects/${slug}`), { ASSETS: assets }, makeCtx());
     assert.equal(response.status, 200, slug);
   }
@@ -284,4 +284,14 @@ test("unexpected failures return a plain 500 with security headers", async () =>
   assert.equal(response.headers.get("cache-control"), "no-store");
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
   assert.doesNotMatch(await response.text(), /database unavailable/, "internal details are not shown");
+});
+
+test("old exchange page address forwards to MBM DEX", async () => {
+  const worker = await loadWorker();
+  const response = await worker.fetch(new Request("https://mbm.test/projects/calibre-exchange"), { ASSETS: assets }, makeCtx());
+  assert.equal(response.status, 301);
+  assert.equal(response.headers.get("location"), "https://mbm.test/projects/mbm-dex");
+  const page = await worker.fetch(new Request("https://mbm.test/projects/mbm-dex"), { ASSETS: assets }, makeCtx());
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /MBM DEX/);
 });
