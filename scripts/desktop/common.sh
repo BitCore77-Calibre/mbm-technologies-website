@@ -42,7 +42,8 @@ set_icon_name() {
   local name="$1" f
   while read -r f; do
     [ -f "$f" ] || continue
-    sed -i "s/^Name=.*/Name=$name/" "$f"
+    # Only the icon's own name (the [Desktop Entry] section), never the right-click item names.
+    sed -i "/^\[Desktop Entry\]/,/^\[/ s/^Name=.*/Name=$name/" "$f"
     if command -v gio >/dev/null; then gio set "$f" metadata::trusted true 2>/dev/null || true; fi
   done < <(icon_files)
   if command -v update-desktop-database >/dev/null; then update-desktop-database "$APP_DIR" >/dev/null 2>&1 || true; fi
