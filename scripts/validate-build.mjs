@@ -1,7 +1,11 @@
 // Checks that the build produced a Cloudflare Worker with a fetch handler.
 import { access } from "node:fs/promises";
+import { register } from "node:module";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
+
+// The Worker imports "cloudflare:workers", which only exists inside workerd.
+register(new URL("./cloudflare-workers-hooks.mjs", import.meta.url));
 
 const workerPath = resolve("dist/server/index.js");
 await access(workerPath).catch(() => {
