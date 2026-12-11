@@ -77,6 +77,7 @@ npm ci
 npm run dev        # development server with hot reload
 npm test           # production build + automated tests
 npm run lint
+npm run typecheck  # must pass with zero errors (CI blocks on it)
 ```
 
 Project layout:
@@ -88,7 +89,7 @@ lib/content.ts  All programme, project, laboratory and role texts
 lib/site-config.ts  Site address, sister-site links, company details
 worker/         Cloudflare Worker: form API, admin inbox, security headers, SEO
 db/, drizzle/   Database schema and migrations (Cloudflare D1 / SQLite)
-public/         Logo, images, social preview
+public/         Logo, images, social preview, fonts/ (Geist, self-hosted)
 tests/          Automated tests against the built Worker
 .github/        CI (build, tests, Docker smoke test) and Cloudflare deploy
 ```
